@@ -7,7 +7,7 @@ library(ggplot2)
 
 
 # Step 1: Fetch KGML from KEGG using KEGGREST
-kgml <- fetch_kegg_kgml("hsa04910")
+kgml <- fetch_kegg_kgml("hsa04210")
 
 # (or use the KEGG API directly)
 # kgml <- read_xml("https://www.kegg.jp/pathway/hsa04910")
@@ -26,6 +26,9 @@ kegg_ids <-
 
 # Step 4: Expand group/multi-gene entries
 g_expanded <- expand_metagraph(g, node_info, node_types = c("gene", "compound"))
+
+
+
 
 # Step 5: Create dictionary
 
@@ -75,4 +78,31 @@ g_annotated_layout <- g_annotated_layout %>%
   tidygraph::activate(nodes) %>%
   filter(!is.na(x) & !is.na(y))
 
-p <- plot_kegg_graph(g_annotated_layout, id = hgnc_symbol)
+plot_kegg_graph(g_annotated_layout, id = hgnc_symbol)
+
+
+
+g_annotated <- 
+  as_tbl_graph(g_annotated)
+
+g_annotated <- 
+  g_annotated |> 
+  mutate(infomap = group_infomap())
+
+
+
+#let's calculate degree centrality 
+g_annotated <- 
+  g_annotated |> 
+  mutate(degree = centrality_degree())
+
+# now, let's identify the gene(s) with highest centrality per module 
+
+df <- 
+  g_annotated |> 
+  as_tibble() |> 
+  group_by(infomap) |> 
+  filter(degree == max(degree)) |> 
+  arrange(infomap)
+
+print(df)
