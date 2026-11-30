@@ -1,4 +1,4 @@
-# INSULIN PATHWAY NETWORK WITK punKEGGer
+# INSULIN PATHWAY NETWORK WITH punKEGGer
 
 library(punKEGGer)
 library(xml2)
