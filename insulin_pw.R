@@ -1,3 +1,5 @@
+# INSULIN PATHWAY NETWORK WITK punKEGGer
+
 library(punKEGGer)
 library(xml2)
 library(biomaRt)
@@ -26,8 +28,6 @@ kegg_ids <-
 
 # Step 4: Expand group/multi-gene entries
 g_expanded <- expand_metagraph(g, node_info, node_types = c("gene", "compound"))
-
-
 
 
 # Step 5: Create dictionary
