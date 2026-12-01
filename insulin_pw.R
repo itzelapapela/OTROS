@@ -99,7 +99,7 @@ library(ggplot2)
   # Visualize expanded network using original KEGG coordinates
   
   plot_kegg_graph(g_annotated_layout, id = hgnc_symbol) +
-    labs(title = "Expanded network", subtitle = "Apoptosis pathway") +
+    labs(title = "Expanded network", subtitle = "Insulin pathway") +
     theme_void() +
     theme(
       plot.title = element_text(size = 16, face = "bold"),
@@ -137,3 +137,8 @@ library(ggplot2)
     arrange(infomap)
   
   print(df)
+
+  
+  
+
+
