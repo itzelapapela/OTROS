@@ -11,95 +11,95 @@ library(ggplot2)
 
 
 # Step 1: Fetch KGML from KEGG using KEGGREST
-  kgml <- fetch_kegg_kgml("hsa04910")
-
+  kgml_ins <- fetch_kegg_kgml("hsa04910")
+  
   # (or use the KEGG API directly)
-  # kgml <- read_xml("https://www.kegg.jp/pathway/hsa04910")
-
-# Step 2: Get original KEGG layout (coordinates)
-  mi_layout <- layout_kegg(kgml)
+  # kgml_ins <- read_xml("https://www.kegg.jp/pathway/hsa04910")
+  
+  # Step 2: Get original KEGG layout (coordinates)
+  mi_layout_ins <- layout_kegg(kgml_ins)
 
 # Step 3: Build raw network (non-expanded) and extract node info
-  g <- combine_kegg_network(kgml) # Nwtwork at KEGG entry level
-  node_info <- extract_kegg_nodes(kgml) #Info about each KEGG
-  
+  g_ins <- combine_kegg_network(kgml_ins) # Nwtwork at KEGG entry level
+  node_info_ins <- extract_kegg_nodes(kgml_ins) #Info about each KEGG
+
   # Visualize non-expanded network
-  
+
   set.seed(123)
   
-  plot(g,
-       layout = igraph::layout_with_fr(g),
-       vertex.size = 8,
-       vertex.color = "#FF1493",
+  plot(g_ins,
+       layout = igraph::layout_with_fr(g_ins),
+       vertex.size = 12,
+       vertex.color = "#B0E2FF",
        vertex.frame.color = NA,
        vertex.label.cex = 0.5,
        vertex.label.color = "black",
        edge.arrow.size = 0.2,
-       edge.color = "grey70",
+       edge.color = "#CAE1FF",
        edge.width = 0.8,
        main = "Non-expanded network")
 
   # Separate multiple molecular identifiers in the same KEGG entry
-  kegg_ids <-
-    node_info %>%
+  kegg_ids_ins <-
+    node_info_ins %>%
     mutate(kegg_ids = stringr::str_split(kegg_id, "\\+ | ")) %>%
     tidyr::unnest(kegg_ids)
 
 # Step 4: Expand group/multi-gene entries into individual genes
-  g_expanded <- expand_metagraph(g, node_info, node_types = c("gene", "compound"))
+  g_expanded_ins <- expand_metagraph(g_ins, node_info_ins, node_types = c("gene", "compound"))
 
 
 # Step 5: Create dictionary for gene annotation
 
   # Connect to human Ensembl genes dataset
   ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
-
+  
   # Extract Entrez IDs from KEGG pathway
-  entrez_ids <- sub("hsa:", "", kegg_ids$kegg_ids)
-
+  entrez_ids_ins <- sub("hsa:", "", kegg_ids_ins$kegg_ids)
+  
   # Download gene dictionary with ensembl, hgnc and entrez identifiers
-
-  kegg_dict <- biomaRt::getBM(
+  
+  kegg_dict_ins <- biomaRt::getBM(
     attributes = c("ensembl_gene_id", "hgnc_symbol", "entrezgene_id"),
     filters = "entrezgene_id",
-    values = entrez_ids,
+    values = entrez_ids_ins,
     mart = ensembl
   )
-
+  
   # Adapt dictionary to punKEGGer format 
-  kegg_dict <- kegg_dict %>%
+  kegg_dict_ins <- kegg_dict_ins %>%
     rename(ensembl_id = ensembl_gene_id, entrez_id = entrezgene_id) %>%
     mutate(kegg_id = paste0("hsa:", entrez_id)) %>%
     distinct() %>% # remove duplicates
     as_tibble()
 
 # Step 6: Annotate expanded network with HGNC
-  
+
   # Create dictionary linking KEGG entries to molecular identifiers
-  meta_dict <- create_meta_dict(node_info, kegg_dict) 
+  meta_dict_ins <- create_meta_dict(node_info_ins, kegg_dict_ins) 
   
   # Add HGNC to the expanded netrork
-  g_annotated <- annotate_kegg_graph(g_expanded, meta_dict, identifiers = c("hgnc_symbol"))
+  g_annotated_ins <- annotate_kegg_graph(g_expanded_ins, meta_dict_ins, identifiers = c("hgnc_symbol"))
 
 # Step 7: Add layout and visualize
-  
-  g_annotated_layout <- add_kegg_layout(g_annotated, mi_layout)
+
+  g_annotated_layout_ins <- add_kegg_layout(g_annotated_ins, mi_layout_ins)
 
   # Identify nodes with missing KEGG coordinates
-  nodes_without_layout <- g_annotated_layout %>%
+  nodes_without_layout_ins <- g_annotated_layout_ins %>%
     tidygraph::activate(nodes) %>%
     as_tibble() %>%
     filter(is.na(x) | is.na(y))
-
+  
   # Exclude nodes with missing coordinates for visualization
-  g_annotated_layout <- g_annotated_layout %>%
+  g_annotated_layout_ins <- g_annotated_layout_ins %>%
     tidygraph::activate(nodes) %>%
     filter(!is.na(x) & !is.na(y))
-
+  
   # Visualize expanded network using original KEGG coordinates
   
-  plot_kegg_graph(g_annotated_layout, id = hgnc_symbol) +
-    labs(title = "Expanded network", subtitle = "Apoptosis pathway") +
+  plot_kegg_graph(g_annotated_layout_ins, id = hgnc_symbol) +
+    labs(title = "Expanded network", subtitle = "Insulin pathway") +
     theme_void() +
     theme(
       plot.title = element_text(size = 16, face = "bold"),
@@ -112,28 +112,32 @@ library(ggplot2)
 # COMMUNITY DETECTION
 
   # Transform nw into tidygraph
-  g_annotated <-
-    as_tbl_graph(g_annotated)
-  
+  g_annotated_ins <-
+    as_tbl_graph(g_annotated_ins)
+
   # Identify communities based on nw connectivity 
-  g_annotated <-
-    g_annotated %>% 
+  g_annotated_ins <-
+    g_annotated_ins %>% 
     mutate(infomap = group_infomap())
 
   
 # DEGREE CENTRALITY
+  
   # Calculate number of connections per node
-  g_annotated <-
-    g_annotated %>%
+  g_annotated_ins <-
+    g_annotated_ins %>%
     mutate(degree = centrality_degree())
 
   # Identify the node(s) with highest degree centrality per community 
 
-  df <-
-    g_annotated %>%
+  df_ins <-
+    g_annotated_ins %>%
     as_tibble() %>%
     group_by(infomap) %>%
     filter(degree == max(degree)) %>%
     arrange(infomap)
   
-  print(df)
+  print(df_ins)
+
+
+  
