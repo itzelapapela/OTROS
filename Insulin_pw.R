@@ -1,3 +1,4 @@
+
 library(punKEGGer)
 library(xml2)
 library(biomaRt)
@@ -7,7 +8,7 @@ library(ggplot2)
 
 
 # Step 1: Fetch KGML from KEGG using KEGGREST
-kgml <- fetch_kegg_kgml("hsa04210")
+kgml <- fetch_kegg_kgml("hsa04910")
 
 # (or use the KEGG API directly)
 # kgml <- read_xml("https://www.kegg.jp/pathway/hsa04910")
