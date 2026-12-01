@@ -1,12 +1,5 @@
 #PUNKEGGER
 
-if (!require("BiocManager", quietly = TRUE))
-  install.packages("BiocManager")
-
-BiocManager::install("punKEGGer")
-install.packages("remotes")
-remotes::install_github("guillermodeandajauregui/punKEGGer")
-
 library("punKEGGer")
 library("tidyverse")
 library("ggraph")
@@ -32,7 +25,7 @@ node_info_ap <- extract_kegg_nodes(kgml_ap) #Info about each KEGG
 set.seed(123)
 
 plot(g_ap,
-     layout = igraph::layout_with_fr(g),
+     layout = igraph::layout_with_fr(g_ap),
      vertex.size = 8,
      vertex.color = "#ff74c3",
      vertex.frame.color = NA,
@@ -100,7 +93,7 @@ g_annotated_layout_ap <- g_annotated_layout_ap |>
 
 # Visualize expanded network using original KEGG coordinates
 plot_kegg_graph(g_annotated_layout_ap, id = hgnc_symbol) +
-  labs(title = "Expanded network", subtitle = "Insulin pathway") +
+  labs(title = "Expanded network", subtitle = "Apoptosis pathway") +
   theme_void() +
   theme(
     plot.title = element_text(size = 16, face = "bold"),
