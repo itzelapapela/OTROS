@@ -23,7 +23,21 @@ library(ggplot2)
   g <- combine_kegg_network(kgml) # Nwtwork at KEGG entry level
   node_info <- extract_kegg_nodes(kgml) #Info about each KEGG
   
-  plot(g)
+  # Visualize non-expanded network
+  
+  set.seed(123)
+  
+  plot(g,
+       layout = igraph::layout_with_fr(g),
+       vertex.size = 8,
+       vertex.color = "#FF1493",
+       vertex.frame.color = NA,
+       vertex.label.cex = 0.5,
+       vertex.label.color = "black",
+       edge.arrow.size = 0.2,
+       edge.color = "grey70",
+       edge.width = 0.8,
+       main = "Non-expanded network")
 
   # Separate multiple molecular identifiers in the same KEGG entry
   kegg_ids <-
@@ -115,5 +129,6 @@ library(ggplot2)
   
   print(df)
 
+  
 
 
