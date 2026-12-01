@@ -139,5 +139,34 @@ library(ggplot2)
   
   print(df_ins)
 
-
+  
+  
+# COMPARISON BETWEEN NON EXPANDED AND EXPANDED NETWORKS
+  
+  # Total number of nodes and before and after expansion
+  
+  igraph::vcount(g_ins)
+  igraph::vcount(g_expanded_ins)
+  
+  igraph::ecount(g_ins)
+  igraph::ecount(g_expanded_ins)
+  
+  
+  # Table comparing network before and after expansion
+  
+  network_comparison <- data.frame(
+    network = c("Non-expanded", "Expanded"),
+    nodes = c(igraph::vcount(g_ins), igraph::vcount(g_expanded_ins)),
+    edges = c(igraph::ecount(g_ins), igraph::ecount(g_expanded_ins)),
+    mean_degree = c(mean(igraph::degree(g_ins)), mean(igraph::degree(g_expanded_ins)))
+  )
+  
+  
+  # Data frame with degree of each node in both networks
+  
+  degree_df <- data.frame(degree = c(igraph::degree(g_ins), igraph::degree(g_expanded_ins)),
+                          network = rep(
+                            c("Non-expanded", "Expanded"),
+                            c(igraph::vcount(g_ins), igraph::vcount(g_expanded_ins))
+                          ))
   
