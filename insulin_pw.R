@@ -52,7 +52,7 @@ library(ggplot2)
 # Step 5: Create dictionary for gene annotation
 
   # Connect to human Ensembl genes dataset
-  ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
+  ensembl_ins <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
   
   # Extract Entrez IDs from KEGG pathway
   entrez_ids_ins <- sub("hsa:", "", kegg_ids_ins$kegg_ids)
@@ -63,7 +63,7 @@ library(ggplot2)
     attributes = c("ensembl_gene_id", "hgnc_symbol", "entrezgene_id"),
     filters = "entrezgene_id",
     values = entrez_ids_ins,
-    mart = ensembl
+    mart = ensembl_ins
   )
   
   # Adapt dictionary to punKEGGer format 

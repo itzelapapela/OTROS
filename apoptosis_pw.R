@@ -59,7 +59,7 @@ kegg_dict_ap <- biomaRt::getBM(
   attributes = c("ensembl_gene_id", "hgnc_symbol", "entrezgene_id"),
   filters = "entrezgene_id",
   values = entrez_ids_ap,
-  mart = ensembl
+  mart = ensembl_ap
 )
 
 # Adapt dictionary to punKEGGer format 
