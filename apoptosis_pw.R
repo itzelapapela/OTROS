@@ -139,3 +139,31 @@ df_ap <-
 
 print(df_ap)
 
+
+# COMPARISON BETWEEN NON EXPANDED AND EXPANDED NETWORKS
+
+# Total number of nodes before and after expansion
+
+igraph::vcount(g_ap)
+igraph::vcount(g_ex_ap)
+
+igraph::ecount(g_ap)
+igraph::ecount(g_ex_ap)
+
+
+# Table comparing network before and after expansion
+network_comparison <- data.frame(
+  network = c("Non-expanded", "Expanded"),
+  nodes = c(igraph::vcount(g_ap), igraph::vcount(g_ex_ap)),
+  edges = c(igraph::ecount(g_ap), igraph::ecount(g_ex_ap)),
+  mean_degree = c(mean(igraph::degree(g_ap)), mean(igraph::degree(g_ex_ap)))
+)
+
+
+# Data frame with degree of each node in both networks
+degree_df_ap <- data.frame(degree = c(igraph::degree(g_ap), igraph::degree(g_ex_ap)),
+                        network = rep(
+                          c("Non-expanded", "Expanded"),
+                          c(igraph::vcount(g_ap), igraph::vcount(g_ex_ap))
+                        )) |> 
+  arrange(desc(degree))
