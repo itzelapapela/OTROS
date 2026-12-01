@@ -106,3 +106,12 @@ df <-
   arrange(infomap)
 
 print(df)
+
+igraph::vcount(g)
+igraph::vcount(g_expanded)
+
+igraph::ecount(g)
+igraph::ecount(g_expanded)
+
+igraph::degree(g)
+igraph::degree(g_expanded)
