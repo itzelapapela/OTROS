@@ -22,6 +22,8 @@ library(ggplot2)
 # Step 3: Build raw network (non-expanded) and extract node info
   g <- combine_kegg_network(kgml) # Nwtwork at KEGG entry level
   node_info <- extract_kegg_nodes(kgml) #Info about each KEGG
+  
+  plot(g)
 
   # Separate multiple molecular identifiers in the same KEGG entry
   kegg_ids <-
@@ -92,25 +94,26 @@ library(ggplot2)
   
   # Identify communities based on nw connectivity 
   g_annotated <-
-    g_annotated |>
+    g_annotated %>% 
     mutate(infomap = group_infomap())
 
   
 # DEGREE CENTRALITY
   # Calculate number of connections per node
   g_annotated <-
-    g_annotated |>
+    g_annotated %>%
     mutate(degree = centrality_degree())
 
   # Identify the node(s) with highest degree centrality per community 
 
   df <-
-    g_annotated |>
-    as_tibble() |>
-    group_by(infomap) |>
-    filter(degree == max(degree)) |>
+    g_annotated %>%
+    as_tibble() %>%
+    group_by(infomap) %>%
+    filter(degree == max(degree)) %>%
     arrange(infomap)
   
   print(df)
+
 
 
