@@ -96,8 +96,17 @@ library(ggplot2)
     tidygraph::activate(nodes) %>%
     filter(!is.na(x) & !is.na(y))
 
-  # Visualize expanded network 
-  plot_kegg_graph(g_annotated_layout, id = hgnc_symbol)
+  # Visualize expanded network using original KEGG coordinates
+  
+  plot_kegg_graph(g_annotated_layout, id = hgnc_symbol) +
+    labs(title = "Expanded network", subtitle = "Apoptosis pathway") +
+    theme_void() +
+    theme(
+      plot.title = element_text(size = 16, face = "bold"),
+      plot.subtitle = element_text(size = 12),
+      legend.position = "bottom",
+      legend.text = element_text(size = 9)
+    )
 
 # -------------------------------------------
 # COMMUNITY DETECTION
@@ -128,7 +137,3 @@ library(ggplot2)
     arrange(infomap)
   
   print(df)
-
-  
-
-
