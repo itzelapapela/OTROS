@@ -9,7 +9,6 @@ library(xml2)
 library(biomaRt)
 library(dplyr)
 
-
 #--- apoptosis ---
 # Step 1: Fetch KGML from KEGG using KEGGREST
 kgml_ap <- fetch_kegg_kgml("hsa04210")
