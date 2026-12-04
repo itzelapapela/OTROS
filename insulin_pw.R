@@ -52,7 +52,7 @@ library(ggplot2)
 # Step 5: Create dictionary for gene annotation
 
   # Connect to human Ensembl genes dataset
-  ensembl_ins <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
+  ensembl <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
   
   # Extract Entrez IDs from KEGG pathway
   entrez_ids_ins <- sub("hsa:", "", kegg_ids_ins$kegg_ids)
@@ -63,7 +63,7 @@ library(ggplot2)
     attributes = c("ensembl_gene_id", "hgnc_symbol", "entrezgene_id"),
     filters = "entrezgene_id",
     values = entrez_ids_ins,
-    mart = ensembl_ins
+    mart = ensembl
   )
   
   # Adapt dictionary to punKEGGer format 
@@ -111,25 +111,26 @@ library(ggplot2)
 
 # -------------------------------------------
 # COMMUNITY DETECTION
-
-  # Transform nw into tidygraph
-  g_annotated_ins <-
-    as_tbl_graph(g_annotated_ins)
-
-  # Identify communities based on nw connectivity 
-  g_annotated_ins <-
-    g_annotated_ins %>% 
-    mutate(infomap = group_infomap())
-
   
+# Identify communities based on nw connectivity
+  
+  set.seed(123)
+    
+  g_annotated_ins <- g_annotated_ins %>%
+      activate(nodes) %>%
+      mutate(infomap = group_infomap())
+  
+  View(as.data.frame(g_annotated_ins))
+  
+  
+# -------------------------------------------
 # DEGREE CENTRALITY
   
-  # Calculate number of connections per node
-  g_annotated_ins <-
-    g_annotated_ins %>%
-    mutate(degree = centrality_degree())
-
-  # Identify the node(s) with highest degree centrality per community 
+# Calculate number of connections per node
+  
+  g_annotated_ins <- g_annotated_ins %>% mutate(degree = centrality_degree())
+  
+  # Identify the nodes with highest degree centrality per community 
 
   df_ins <-
     g_annotated_ins %>%
@@ -138,22 +139,23 @@ library(ggplot2)
     filter(degree == max(degree)) %>%
     arrange(infomap)
   
-  print(df_ins)
+  
 
+# -------------------------------------------
+# COMPARISON BETWEEN NON-EXPANDED AND EXPANDED NETWORKS
   
-  
-# COMPARISON BETWEEN NON EXPANDED AND EXPANDED NETWORKS
-  
-  # Total number of nodes and before and after expansion
+  # Total number of nodes before and after expansion
   
   igraph::vcount(g_ins)
   igraph::vcount(g_expanded_ins)
   
-  igraph::ecount(g_ins)
+  # Total number of edges before and after expansion
+  
+  igraph::ecount(g_ins) 
   igraph::ecount(g_expanded_ins)
   
   
-  # Table comparing network before and after expansion
+  # Comparrisson between network before and after expansion
   
   network_comparison <- data.frame(
     network = c("Non-expanded", "Expanded"),
@@ -163,6 +165,16 @@ library(ggplot2)
   )
   
   
+  # Calculate fold change of expendades vs non-expanded network
+  
+  network_comparison <- network_comparison %>%
+    mutate(
+      nodes_foldch = nodes / first(nodes),
+      edges_foldch = edges / first(edges),
+      mean_degree_foldch = mean_degree / first(mean_degree)
+    )
+  
+  
   # Data frame with degree of each node in both networks
   
   degree_df <- data.frame(degree = c(igraph::degree(g_ins), igraph::degree(g_expanded_ins)),
@@ -170,4 +182,5 @@ library(ggplot2)
                             c("Non-expanded", "Expanded"),
                             c(igraph::vcount(g_ins), igraph::vcount(g_expanded_ins))
                           ))
+  
   
