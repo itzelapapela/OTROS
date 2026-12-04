@@ -108,39 +108,8 @@ library(ggplot2)
       legend.position = "bottom",
       legend.text = element_text(size = 9)
     )
-
-# -------------------------------------------
-# COMMUNITY DETECTION
-  
-# Identify communities based on nw connectivity
-  
-  set.seed(123)
-    
-  g_annotated_ins <- g_annotated_ins %>%
-      activate(nodes) %>%
-      mutate(infomap = group_infomap())
-  
-  View(as.data.frame(g_annotated_ins))
   
   
-# -------------------------------------------
-# DEGREE CENTRALITY
-  
-# Calculate number of connections per node
-  
-  g_annotated_ins <- g_annotated_ins %>% mutate(degree = centrality_degree())
-  
-  # Identify the nodes with highest degree centrality per community 
-
-  df_ins <-
-    g_annotated_ins %>%
-    as_tibble() %>%
-    group_by(infomap) %>%
-    filter(degree == max(degree)) %>%
-    arrange(infomap)
-  
-  
-
 # -------------------------------------------
 # COMPARISON BETWEEN NON-EXPANDED AND EXPANDED NETWORKS
   
@@ -175,6 +144,7 @@ library(ggplot2)
     )
   
   
+  
   # Data frame with degree of each node in both networks
   
   degree_df <- data.frame(degree = c(igraph::degree(g_ins), igraph::degree(g_expanded_ins)),
@@ -183,4 +153,85 @@ library(ggplot2)
                             c(igraph::vcount(g_ins), igraph::vcount(g_expanded_ins))
                           ))
   
+  # Identify compounds in expanded network
+  
+  igraph::V(g_expanded_ins)$name[grepl("^cpd:", igraph::V(g_expanded_ins)$name)] 
+  
+  
+  # Identify compounds in the network used that appear in the visualization
+  
+  igraph::V(g_annotated_layout_ins)$name[grepl("^cpd:", igraph::V(g_annotated_layout_ins)$name)]
+  
+  
+  # Number of total and unique edges
+  
+  igraph::as_data_frame(g_expanded_ins, what = "edges") %>% 
+    summarise(total_edges = n(),
+              unique_edges = n_distinct(from, to),
+              duplicated_edges = n() - n_distinct(from, to))
+
+
+# ----------------------------
+# NETWORK CONNECTIVITY
+  
+  
+  # Number of connected components
+  
+  components_ins <- igraph::components(g_expanded_ins, mode = "weak")
+  
+  
+  # Size of the largest connected component
+  
+  max(components_ins$csize)
+  
+  # Relative size of the largest connected component
+  
+  max(components_ins$csize) / igraph::vcount(g_expanded_ins)
+  
+  
+  # -------------------------------------------
+  # COMMUNITY DETECTION
+  
+  # Identify communities based on nw connectivity
+  
+  set.seed(123)
+  
+  g_annotated_ins_comm <- g_annotated_ins %>%
+    activate(nodes) %>%
+    mutate(infomap = group_infomap())
+  
+  View(as.data.frame(g_annotated_ins_comm))
+  
+  # Number and size of communities
+  g_annotated_ins_comm %>%
+    as.data.frame() %>%
+    count(infomap, sort = TRUE)
+  
+  
+
+# ------------------------------
+# DEGREE CENTRALITY
+  
+  # Calculate number of connections per node
+  g_annotated_ins_comm <- g_annotated_ins_comm %>%
+    mutate(degree = centrality_degree(mode = "all"))
+
+  
+  # Identify the nodes with highest degree centrality per community
+  
+  df_ins <- g_annotated_ins_comm %>%
+    as_tibble() %>%
+    group_by(infomap) %>%
+    filter(degree == max(degree)) %>%
+    arrange(infomap)
+  
+  print(df_ins, n = 28)
+
+  df_ins[df_ins$degree == max(df_ins$degree), ]
+  
+  # Rank nodes according to degree centrality
+  
+  g_annotated_ins_comm %>%
+    as.data.frame() %>%
+    arrange(desc(degree))
   
